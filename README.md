@@ -149,6 +149,8 @@ The Data/Settings control toggle allows you to change menus to perform different
 |:--:|
 | *Figure 4: RETIGO's Settings menu (gear icon)* |
 
+More information about how to use the data flagger is given in Step 4 below.
+
 **Select variable**
 
 All the measured variable names (in column 5 and beyond in the data file) are shown in the "select variable" area. Simply click the radio button next to the variable that you would like to see. RETIGO will automatically show the data on the map and update the colorbar accordingly. You can also select which colormap to use and adjust the range of the variable by entering minimum and maximum values into the appropriate text boxes. The data range will apply to the map and to all supporting plots (timeseries, etc.). 
@@ -199,19 +201,21 @@ The timeseries plot (Figure 7) shows the selected variable as a function of time
 
 The analysis plot (Figure 8) shows the selected variable as a function of distance from the designated analysis point or polyline. See the “Toolbar” controls section above to learn how to designate these. As you move the time control slider, the corresponding datapoint is highlighted in the analysis plot with a black circle (marker) or triangle (polyline). 
 
-| ![](markdown_assets/retigo_tut-4.1-analysis-plot.png "Figure 8") |
+| ![](markdown_assets/new_analysis_plot1.png "Figure 8") |
 |:--:|
 | *Figure 8: RETIGO analysis plot* |
 
 You can also choose to aggregate the data into bins of a designated size; the mean and standard deviation are automatically computed and displayed (Figure 9).
 
-| ![](markdown_assets/retigo_tut-4.2-analysis-plot.png "Figure 9") |
+| ![](markdown_assets/new_analysis_plot2.png "Figure 9") |
 |:--:|
 | *Figure 9: RETIGO analysis plot with data aggregated into bins* |
 
 **Scatterplot**
 
-The scatterplot is used for plotting one source of data versus another (Figure 10). This can be useful for investigating correlations between differing data variables or for comparing like variables separated in space. You can choose any of the variables from your dataset, as well as any merged variables. Simply choose which variable to plot on the X and Y axes. All data are automatically aggregated to the hour to ensure that each point on the scatterplot is equally represented in time with respect to the selected X/Y variables. Summary statistics are automatically computed, including the correlation coefficient, the y-intercept and slope of the regression line, and the root-mean-square (rms) error. 
+The scatterplot is used for plotting one source of data versus another (Figure 10). This can be useful for investigating correlations between differing data variables or for comparing like variables separated in space. The two main plotting modes are hourly and native time resolution. In the hourly mode, your data is aggregated/averaged to the hour (if it is not already), which allows you to compare your data to established monitors such as AirNow and PurpleAir, both of which are available as hourly averages. In native time resolution mode, you can compare two different variables from your dataset against each other at the same time resolution provided in your dataset.
+
+In either case, you can choose any of the variables from your dataset, as well as any merged variables. First, choose the plotting mode (hourly or native). Then use the drop-down menus to choose which variable to plot on the X and Y axes. Only the variables available at your chosen time resolution will be available in the menus (i.e. if you choose the hourly mode, all hourly averaged data are included in the menu list). This ensures that each point on the scatterplot is time matched and represents a similar time average. Summary statistics are automatically computed, including the correlation coefficient, the y-intercept and slope of the regression line, and the root-mean-square (rms) error. 
 
 | ![](markdown_assets/retigo_tut-4.3-scatterplot.png "Figure 10") |
 |:--:|
@@ -237,7 +241,7 @@ This option connects your data with a red line to better visualize the path that
 
 Use the crop region function to exclude data outside of a region of interest (Figure 13). After clicking on the crop region icon, simply left click and drag on the map to define the region. When the mouse button is released the map and analysis plots will automatically be updated. The crop box can be deleted by right-clicking anywhere inside it.
 
-| ![](markdown_assets/step4_crop.png "Figure 13") |
+| ![](markdown_assets/new_cropbox.png "Figure 13") |
 |:--:|
 | *Figure 13: RETIGO crop region function* |
 
@@ -245,7 +249,7 @@ Use the crop region function to exclude data outside of a region of interest (Fi
 
 The RETIGO file specification allows you to tag each data point with an identifier (ID), which is composed of alphanumeric characters. You can use the IDs to group your data in any way you like, and isolate them in the visualization (Figure 14).
 
-| ![](markdown_assets/step4_ids.png "Figure 14") |
+| ![](markdown_assets/new_select_by_id.png "Figure 14") |
 |:--:|
 | *Figure 14: Isolating data points tagged with identifiers* |
 
@@ -260,23 +264,58 @@ For efficiency, RETIGO only shows 1,000 points at a time. If your dataset contai
 |:--:|
 | *Figure 15: Viewing time-averaged data (left) and non-averaged data (right)* |
 
+**Data Flagger**
+
+RETIGO provides several algorithms that will screen your data and alert you to some common problems that might be present by flagging suspect data points. In addition, you can choose to exclude flagged data from the various plots, calculations, and/or exported data. The data flagging feature is provided for advanced RETIGO users, and it is the responsibility of the user to assess the flagged data to determine if there is a problem. The data flagging algorithms are data agnostic and are provided as a convenience; they do not constitute a complete and robust quality assurance (QA) process.
+
+The data flagging algorithms include:
+
+- **Constant**: This test fails if there are N or more sequential readings with the same value. The parameter N is set by the user.
+- **Missing**: This test fails if there are N or more sequential readings with missing data (indicated by -9999). The parameter N is set by the user. If a timestamp is not part of the user-supplied data file, the section will not be flagged using this test.
+- **Outlier, Statistical**: This test calculates how far each point is away from the average and compares it with the standard deviation of all valid readings. A data point is considered an outlier if its value is more than a factor of N standard deviations from the mean. The parameter N is set by the user.
+- **Outlier, Spike**: For each data point, this test calculates the standard deviation of readings over a user-defined time window with N hours centered at the point. The "N hours" parameter can be set by the user. If the absolute difference between the data point and the previous data point is more than a factor of M standard deviations from the mean of the datapoints within the time window, and the change between the next reading and the current reading is also more than a factor of M standard deviations from the mean in the opposite direction, the current reading is considered an outlier.
+- **Above Value**: This test fails if a data point is above the threshold set by the user.
+- **Below Value**: This test fails if a data point is below the threshold set by the user.
+- **User Invalidated**: This test flags all data points that fall within a time window prescribed by the user using the format YYYY-MM-DDThh:mm:ssTZD. See “Step 1: Prepare a Data File” for more information about the UTC/ISO 8601 timestamp format.
+
+To use the data flagger, you must select the "Run Flagger" option in the Settings along with any tests that you wish to use. By default, all tests are turned off. Be sure to set the parameters for each test appropriately for your data. In the example below, the "Missing (N=8), "Outlier, statistical (N=1.8)", and "Above Value (value=20)" tests are performed.
+
+| ![](markdown_assets/retigo_tut-4.3-dataflagger.png "Figure 16") |
+|:--:|
+| *Figure 16: Data flagger options* |
+
+The flagger results are best viewed in the timeseries plot. All flagged data points are highlighted by vertical gray bars, with specific colors used to show which of the selected tests failed. The vertical locations of the color markers within the gray bars are not important; the markers simply allow you to understand why the associated data point(s) are flagged. It is possible for a single data point to be flagged by multiple tests, which is why the color indicators are separated from each other vertically.
+
+| ![](markdown_assets/retigo_tut-4.3-dataflagger2.png "Figure 17") |
+|:--:|
+| *Figure 17: Data flagger results shown on the timeseries plot. Data that failed the OutlierStat test are highlighted near 2:35 and 2:45 in blue. Data that failed the AboveValue test are highlighted near 2:45 in orange. Data that failed the Missing test are highlighted near 3:10 in green.* |
+
+Clicking "Do not plot flagged data" removes the flagged point from the timeseries and all other plots:
+
+| ![](markdown_assets/retigo_tut-4.3-dataflagger3.png "Figure 18") |
+|:--:|
+| *Figure 18: Same data flagger results shown in Figure 17, but with flagged data points removed* |
+
+Likewise, clicking "Do not export flagged data" will exclude any flagged data from the exported data file. If the flagger is active and this option is not checked, flagged data will be included in the exported data file, but with associated metadata indicating that the data was flagged by certain tests.
+
+
 **Other features**
 
-The map display is a fully functioning Google Map™ display (Figure 16).
+The map display is a fully functioning Google Map™ display (Figure 19).
 
-| ![](markdown_assets/map.png "Figure 16") |
+| ![](markdown_assets/map.png "Figure 19") |
 |:--:|
-| *Figure 16: Google Maps functionality available* |
+| *Figure 19: Google Maps functionality available* |
 
 The map selector lets you switch between a regular roadmap, a terrain map, or a satellite view. The zoom control allows you to zoom in or out using the slider or the plus and minus buttons at the top and bottom of the slider. Sometimes the terrain view limits the zoom level, so you may need to choose a different map if you want to zoom all the way in.
 
-To use Google Street View™, left-click on the Street View icon and drag it to your location of interest on the map. Everywhere that Street View is available will be highlighted in blue. When you let go of the mouse, the RETIGO view will automatically change to Street View (Figure 17). The view can be rotated and navigated using the mouse. To return to the main map, click the "x" in the upper right hand corner.
+To use Google Street View™, left-click on the Street View icon and drag it to your location of interest on the map. Everywhere that Street View is available will be highlighted in blue. When you let go of the mouse, the RETIGO view will automatically change to Street View (Figure 20). The view can be rotated and navigated using the mouse. To return to the main map, click the "x" in the upper right hand corner.
 
 **Note**: The satellite map and Street View images are collected at different times (sometimes months or years apart), but both are updated periodically by Google, Inc. Both may not reflect the exact conditions present at the time of your data collection, so care must be taken when interpreting the imagery.
 
-| ![](markdown_assets/streetview.png "Figure 17") |
+| ![](markdown_assets/streetview.png "Figure 20") |
 |:--:|
-| *Figure 17: RETIGO data is viewable via Google Maps' Street View* |
+| *Figure 20: RETIGO data is viewable via Google Maps' Street View* |
 
 ### Step 5: Merging in other data
 
@@ -286,41 +325,41 @@ Click on the Merge tab to add data to either the map or timeseries plot. You can
 
 You can add various point data to the map or timeseries, including AirNow monitoring sites (shown as circles), PurpleAir sensors (shown as squares), and weather monitoring (METAR) sites (shown as custom glyphs). When you select each data source, RETIGO will automatically pull in data for the same location and time period as your data, if it is available. You may have to zoom out the map in order to see the additional sites on the map. To access PurpleAir data, you must first obtain an API read key from PurpleAir, Inc. and enter it in the appropriate box on the Merge tab. 
 
-When AirNow, PurpleAir, or METAR data are added to the timeseries plot, the added data uses a separate y-axis and data range (Figure 18). When comparing to your data, be sure to adjust the data ranges accordingly. 
+When AirNow, PurpleAir, or METAR data are added to the timeseries plot, the added data uses a separate y-axis and data range (Figure 21). When comparing to your data, be sure to adjust the data ranges accordingly. 
  
- | ![](markdown_assets/retigo_tut-5.1-point-sources.png "Figure 18") |
+ | ![](markdown_assets/retigo_tut-5.1-point-sources.png "Figure 21") |
  |:--:|
- | *Figure 18: AirNow and PurpleAir data sites mapped in RETIGO* |
+ | *Figure 21: AirNow and PurpleAir data sites mapped in RETIGO* |
  
- If you are plotting AirNow, PurpleAir, or METAR data on the timeseries, its corresponding site on the map will have a halo around it (Figure 19). You can select a different site by clicking the site’s icon on the map. In addition, you can hover the mouse over any map icon to see its data value corresponding to the selected time.
+ If you are plotting AirNow, PurpleAir, or METAR data on the timeseries, its corresponding site on the map will have a halo around it (Figure 22). You can select a different site by clicking the site’s icon on the map. In addition, you can hover the mouse over any map icon to see its data value corresponding to the selected time.
  
- | ![](markdown_assets/retigo_tut-5.2-halo.png "Figure 19") |
+ | ![](markdown_assets/retigo_tut-5.2-halo.png "Figure 22") |
  |:--:|
- | *Figure 19: A PurpleAir site marked by a "halo"* |
+ | *Figure 22: A PurpleAir site marked by a "halo"* |
  
  **Satellite derived data**
  
  You can add satellite-derived data only to the map. The available sources include:
 
-- Fire detections from the Hazard Mapping System (HMS), shown as fire icons (Figure 20).
-- True color imagery from NASA’s Visible Infrared Imaging Radiometer suite (VIIRS) (Figure 21).
-- VIIRS aerosol optical depth (AOD). Higher values indicate more aerosols in the integrated vertical air column (Figure 22).
-- Column integrated nitrogen dioxide (NO2) from the European Space Agency’s TROPOspheric Monitoring Instrument (TROPOMI) (Figure 23).   
+- Fire detections from the Hazard Mapping System (HMS), shown as fire icons (Figure 23).
+- True color imagery from NASA’s Visible Infrared Imaging Radiometer suite (VIIRS) (Figure 24).
+- VIIRS aerosol optical depth (AOD). Higher values indicate more aerosols in the integrated vertical air column (Figure 25).
+- Column integrated nitrogen dioxide (NO2) from the European Space Agency’s TROPOspheric Monitoring Instrument (TROPOMI) (Figure 26).   
 
 Following are examples of satellite data products added to the map (via the Merge tab) that help characterize the location of a wildfire and the downwind transport of the associated smoke plume.
 
-| ![](markdown_assets/retigo_tut-5.3-satellite.png "Figure 20") |
+| ![](markdown_assets/retigo_tut-5.3-satellite.png "Figure 23") |
 |:--:|
-| *Figure 20: Cluster of fire icons on RETIGO map signifying satellite-based fire detections* |
+| *Figure 23: Cluster of fire icons on RETIGO map signifying satellite-based fire detections* |
 
-| ![](markdown_assets/retigo_tut-5.4-viirs-true-color.png "Figure 21") |
+| ![](markdown_assets/retigo_tut-5.4-viirs-true-color.png "Figure 24") |
 |:--:|
-| *Figure 21: VIIRS true-color imagery showing smoke plume from detected fires* |
+| *Figure 24: VIIRS true-color imagery showing smoke plume from detected fires* |
 
-| ![](markdown_assets/retigo_tut-5.5-viirs-aod.png "Figure 22") |
+| ![](markdown_assets/retigo_tut-5.5-viirs-aod.png "Figure 25") |
 |:--:|
-| *Figure 22: VIIRS AOD data shows more aerosols in the air columns as the plume extends* |
+| *Figure 25: VIIRS AOD data shows more aerosols in the air columns as the plume extends* |
 
-| ![](markdown_assets/retigo_tut-5.6-tropomi.png "Figure 23") |
+| ![](markdown_assets/retigo_tut-5.6-tropomi.png "Figure 26") |
 |:--:|
-| *Figure 23: TROPOMI data showing the density of nitrogen dioxide in the atmosphere as an impact from the plume* |
+| *Figure 26: TROPOMI data showing the density of nitrogen dioxide in the atmosphere as an impact from the plume* |
