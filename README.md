@@ -1,3 +1,5 @@
+DEPRECATED - This repository has been archived and is no longer maintained. The code is provided for historical reference and may contain unpatched or unknown vulnerabilities. It should not be used in production systems.
+
 # RETIGO
 REal TIme Geospatial Data Viewer (RETIGO) is a free, web-based tool that can be used to explore environmental data that you have collected either stationary or in motion (e.g., air quality sensors added to a bike).
 
